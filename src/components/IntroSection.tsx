@@ -10,7 +10,7 @@ import { RotateCw } from 'lucide-react';
 import bgRight from '../assets/BackgroundRight.png';
 import bgLeftUp from '../assets/BackgroundLeftUp.png';
 import cloudMid from '../assets/CloudMid.png';
-import shootingStarImg from '../assets/shootingstar.svg';
+import shootingStarImg from '../assets/ShootingStar.svg';
 import starImg from '../assets/Star.svg';
 import profilePhoto from '../assets/profil.png';
 import QR from '../assets/QR.jpeg';
