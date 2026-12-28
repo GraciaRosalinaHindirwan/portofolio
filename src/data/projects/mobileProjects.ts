@@ -1,7 +1,7 @@
 import type { ProjectItem } from '../projectsData';
 import { TECH_ICONS } from './techIcons';
 
-import wayloIcon from '../../assets/projects/waylo.svg';
+import wayloIcon from '../../assets/projects/Waylo.svg';
 import wayloCover from '../../assets/projects/waylo.png';
 import studypalIcon from '../../assets/projects/studypal.svg';
 import studypalCover from '../../assets/projects/studypal_app.png';
