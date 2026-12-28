@@ -8,7 +8,7 @@ import cppIcon from '../../assets/logos/cpp.svg';
 import pythonIcon from '../../assets/logos/python.svg';
 import laravelIcon from '../../assets/logos/laravel.svg';
 import tailwindIcon from '../../assets/logos/tailwind.svg';
-import flutterIcon from '../../assets/logos/flutter.svg';
+import flutterIcon from '../../assets/logos/Flutter.svg';
 import hiveIcon from '../../assets/logos/hive.svg';
 import supabaseIcon from '../../assets/logos/supabase.svg';
 
