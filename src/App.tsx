@@ -1,5 +1,6 @@
 import OpeningSection from './components/OpeningSection';
 import IntroSection from './components/IntroSection';
+import WorksSection from './components/WorksSection';
 
 export default function App() {
   return (
@@ -9,6 +10,9 @@ export default function App() {
 
       {/* Halaman 2: Intro & 3D Flip Name Card */}
       <IntroSection />
+
+      {/* Halaman 3: Works & 3D Coverflow Carousel */}
+      <WorksSection />
     </main>
   );
 }
