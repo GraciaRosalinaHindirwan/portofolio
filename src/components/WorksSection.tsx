@@ -47,12 +47,6 @@ const GRADIENT_PILL_BORDER: React.CSSProperties = {
   border: '1.2px solid transparent',
 };
 
-const THUMBNAIL_CARD_BORDER: React.CSSProperties = {
-  background:
-    'linear-gradient(#0B132B, #0B132B) padding-box, linear-gradient(135deg, rgba(108, 74, 182, 0.75) 0%, #E98BCB 100%) border-box',
-  border: '1.2px solid transparent',
-};
-
 function PrevTrackIcon({ className = 'w-6 h-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 28 24" className={className} fill="none">
@@ -208,7 +202,6 @@ function ActiveProjectCard({
         <img
           src={project.image}
           alt={project.title}
-          loading="lazy"
           decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
         />
@@ -359,6 +352,8 @@ function MobileSwipePreview({ project }: { project: ProjectItem }) {
               <img
                 src={slide.src}
                 alt={`${project.title} - ${slide.label}`}
+                loading="lazy"
+                decoding="async"
                 draggable={false}
                 className="w-full h-full object-cover object-center pointer-events-none"
               />
@@ -416,7 +411,13 @@ function MobileSwipePreview({ project }: { project: ProjectItem }) {
   );
 }
 
-function CaseStudyModalCard({ project }: { project: ProjectItem }) {
+function CaseStudyModalCard({
+  project,
+  index,
+}: {
+  project: ProjectItem;
+  index: number;
+}) {
   const modalRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -425,22 +426,35 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
 
   const isWebShowcase = project.tag === 'Fullstack';
 
-  const gallerySlots = useMemo(() => {
+  const gallerySlides = useMemo(() => {
     const raw = project.screenshots?.length
       ? project.screenshots
       : project.image
         ? [project.image]
         : [];
-    return [raw[0], raw[1], raw[2]];
+    const labels = ['Overview', 'Workflow', 'System View'];
+    return [0, 1, 2].map((i) => ({
+      src: raw[i],
+      number: `0${i + 1}`,
+      label: labels[i],
+    }));
   }, [project]);
 
-  const [selectedPreview, setSelectedPreview] = useState<string | undefined>(
-    gallerySlots[0] ?? project.image
-  );
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
 
   useEffect(() => {
-    setSelectedPreview(gallerySlots[0] ?? project.image);
-  }, [project, gallerySlots]);
+    setActiveSlideIdx(0);
+  }, [project]);
+
+  const handlePrevSlide = () => {
+    const validCount = gallerySlides.filter((s) => Boolean(s.src)).length || 1;
+    setActiveSlideIdx((prev) => (prev === 0 ? validCount - 1 : prev - 1));
+  };
+
+  const handleNextSlide = () => {
+    const validCount = gallerySlides.filter((s) => Boolean(s.src)).length || 1;
+    setActiveSlideIdx((prev) => (prev === validCount - 1 ? 0 : prev + 1));
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!modalRef.current) return;
@@ -453,8 +467,8 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
 
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    rotateX.set(((y - centerY) / centerY) * -2);
-    rotateY.set(((x - centerX) / centerX) * 2);
+    rotateX.set(((y - centerY) / centerY) * -1.5);
+    rotateY.set(((x - centerX) / centerX) * 1.5);
   };
 
   const handleMouseLeave = () => {
@@ -462,73 +476,63 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
     rotateY.set(0);
   };
 
-  const spotlightGlow = useMotionTemplate`radial-gradient(560px circle at ${mouseX}px ${mouseY}px, rgba(233, 139, 203, 0.16), rgba(108, 74, 182, 0.1) 45%, transparent 80%)`;
+  const spotlightGlow = useMotionTemplate`radial-gradient(560px circle at ${mouseX}px ${mouseY}px, rgba(233, 139, 203, 0.14), rgba(108, 74, 182, 0.08) 45%, transparent 80%)`;
 
-  const renderMetaAndLinks = () => (
-    <>
-      {/* ROLE */}
-      <div className="space-y-1.5">
+  const renderTechStack = () =>
+    project.techStack &&
+    project.techStack.length > 0 && (
+      <div className="space-y-2">
         <h4 className="font-serif text-base sm:text-lg tracking-wide text-SoftGold uppercase">
-          ROLE
+          TECH STACK
         </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-md font-sans text-xs sm:text-sm text-IvoryWhite/90">
-          <span>{project.role}</span>
-          {project.team && <span>{project.team}</span>}
-        </div>
-      </div>
-
-      {/* TECH STACK */}
-      {project.techStack && project.techStack.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="font-serif text-base sm:text-lg tracking-wide text-SoftGold uppercase">
-            TECH STACK
-          </h4>
-          <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
-            {project.techStack.map((tech) => (
-              <div
-                key={tech.name}
-                title={tech.name}
-                className="group/tech relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#E98BCB]/50 hover:bg-white/[0.08] hover:scale-110 transition-all duration-200 p-2"
-              >
-                <img
-                  src={tech.icon}
-                  alt={tech.name}
-                  className="w-full h-full object-contain"
-                />
-
-                <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-[#0E1330] border border-white/15 font-mono text-[10px] text-IvoryWhite whitespace-nowrap opacity-0 group-hover/tech:opacity-100 transition-opacity shadow-md">
-                  {tech.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* DYNAMIC LINKS */}
-      {project.links && project.links.length > 0 && (
-        <div className="pt-1 flex flex-wrap items-center gap-3">
-          {project.links.map((linkItem, idx) => (
-            <a
-              key={idx}
-              href={linkItem.url}
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                background:
-                  'linear-gradient(135deg, rgba(20, 26, 64, 0.95) 0%, rgba(14, 19, 48, 0.98) 100%) padding-box, linear-gradient(90deg, rgba(108, 74, 182, 0.75) 0%, #E98BCB 100%) border-box',
-                border: '1.2px solid transparent',
-              }}
-              className="group/link relative inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full font-mono text-xs text-IvoryWhite/95 shadow-[0_6px_20px_rgba(108,74,182,0.22)] hover:shadow-[0_0_24px_rgba(233,139,203,0.45)] hover:text-SoftGold hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
+        <div className="flex flex-wrap items-center gap-3">
+          {project.techStack.map((tech) => (
+            <div
+              key={tech.name}
+              title={tech.name}
+              className="group/tech relative flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#E98BCB]/50 hover:bg-white/[0.08] transition-all duration-200"
             >
-              {renderLinkIcon(linkItem.icon)}
-              <span>{linkItem.label}</span>
-            </a>
+              <img
+                src={tech.icon}
+                alt={tech.name}
+                className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
+              />
+              <span className="font-mono text-[11px] text-IvoryWhite/85">
+                {tech.name}
+              </span>
+            </div>
           ))}
         </div>
-      )}
-    </>
-  );
+      </div>
+    );
+
+  const renderLinks = () =>
+    project.links &&
+    project.links.length > 0 && (
+      <div className="flex flex-wrap items-center gap-2.5">
+        {project.links.map((linkItem, idx) => (
+          <a
+            key={idx}
+            href={linkItem.url}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(20, 26, 64, 0.95) 0%, rgba(14, 19, 48, 0.98) 100%) padding-box, linear-gradient(90deg, rgba(108, 74, 182, 0.75) 0%, #E98BCB 100%) border-box',
+              border: '1.2px solid transparent',
+            }}
+            className="group/link relative inline-flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs text-IvoryWhite/95 shadow-[0_6px_20px_rgba(108,74,182,0.22)] hover:shadow-[0_0_24px_rgba(233,139,203,0.45)] hover:text-SoftGold hover:-translate-y-0.5 transition-all duration-300"
+          >
+            {renderLinkIcon(linkItem.icon)}
+            <span>{linkItem.label}</span>
+          </a>
+        ))}
+      </div>
+    );
+
+  const activeSlide = gallerySlides[activeSlideIdx] ?? gallerySlides[0];
+  const validSlidesCount =
+    gallerySlides.filter((s) => Boolean(s.src)).length || 1;
 
   return (
     <motion.div
@@ -550,87 +554,179 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
         transformStyle: 'preserve-3d',
       }}
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full max-w-6xl max-h-[90vh] rounded-[28px] bg-[#080E24] border border-white/15 hover:border-[#E98BCB]/50 shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col transition-colors duration-300 group"
+      className="relative w-full max-w-5xl max-h-[90vh] rounded-[28px] bg-[#080E24] border border-white/15 hover:border-[#E98BCB]/45 shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col transition-colors duration-300 group"
     >
-      {/* Spotlight Glow di Seluruh Permukaan Modal */}
       <motion.div
         style={{ background: spotlightGlow }}
         className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
       />
 
-      {/* Inner Scroll Container */}
       <div className="relative z-10 w-full flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:rgba(108,74,182,0.6)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-track]:my-5 [&::-webkit-scrollbar-thumb]:bg-[#6C4AB6]/60 hover:[&::-webkit-scrollbar-thumb]:bg-[#E98BCB]/80 [&::-webkit-scrollbar-thumb]:rounded-full">
         {isWebShowcase ? (
           /* =========================================================
-             LAYOUT A: FULLSTACK (Hero Full-Bleed + 3 Thumbnails)
+             LAYOUT A: FULLSTACK (Editorial Header + Framed Gallery + 2-Col)
              ========================================================= */
-          <>
-            <div
-              style={{ height: 520 }}
-              className="w-full bg-[#162C52] border-b border-white/10 overflow-hidden"
-            >
-              {selectedPreview ? (
+          <div className="p-6 sm:p-9 lg:px-11 lg:py-9 space-y-6 text-left">
+            {/* 1. Editorial Header (Tanpa Tanda X) */}
+            <div className="flex flex-col gap-3">
+              <p className="font-mono text-[11px] sm:text-xs tracking-[0.18em] text-IvoryWhite/55 uppercase">
+                {String(index + 1).padStart(2, '0')} &bull; {project.tag} &bull;{' '}
+                {project.year}
+              </p>
+
+              <div>
+                <h3 className="font-serif italic text-3xl sm:text-4xl lg:text-[42px] text-IvoryWhite leading-tight">
+                  {project.title}
+                </h3>
+                <p className="font-sans text-xs sm:text-sm text-IvoryWhite/65 mt-1">
+                  {project.role}
+                  {project.team ? ` • ${project.team}` : ''}
+                </p>
+              </div>
+
+              {/* Action Links Bar */}
+              <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                {renderLinks()}
+              </div>
+            </div>
+
+            {/* 2. Main Showcase Frame (Rounded + HUD Badge + Left/Right Controls) */}
+            <div className="relative w-full h-[320px] sm:h-[430px] lg:h-[470px] rounded-[20px] bg-[#0B132B] border border-white/15 overflow-hidden group/viewer flex items-center justify-center">
+              {activeSlide?.src ? (
                 <img
-                  src={selectedPreview}
-                  alt={project.title}
-                  className="w-full h-full object-cover object-top block transition-all duration-500"
+                  src={activeSlide.src}
+                  alt={`${project.title} - ${activeSlide.label}`}
+                  decoding="async"
+                  className="w-full h-full object-contain bg-[#060A19] transition-all duration-500"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-[#0A1326]/80">
-                  <ImageIcon className="w-24 h-24 stroke-[1.5]" />
+                <div className="flex flex-col items-center justify-center text-IvoryWhite/30">
+                  <ImageIcon className="w-20 h-20 stroke-[1.4]" />
                 </div>
+              )}
+
+              {/* Top-Left HUD Badge */}
+              <div className="pointer-events-none absolute top-4 left-4 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#080E24]/80 backdrop-blur-md border border-white/15 font-mono text-[11px] text-IvoryWhite/90">
+                <span className="text-SoftGold">{activeSlide.number}</span>
+                <span className="text-IvoryWhite/40">/</span>
+                <span>{String(validSlidesCount).padStart(2, '0')}</span>
+                <span className="text-IvoryWhite/40">&bull;</span>
+                <span>{activeSlide.label}</span>
+              </div>
+
+              {/* Prev / Next Overlay Buttons */}
+              {validSlidesCount > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    aria-label="Previous slide"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#080E24]/80 hover:bg-[#080E24] border border-white/15 flex items-center justify-center text-IvoryWhite/90 opacity-85 hover:opacity-100 hover:scale-105 transition-all cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    aria-label="Next slide"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#080E24]/80 hover:bg-[#080E24] border border-white/15 flex items-center justify-center text-IvoryWhite/90 opacity-85 hover:opacity-100 hover:scale-105 transition-all cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+
+                  {/* Bottom Pagination Dots */}
+                  <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#080E24]/80 backdrop-blur-md border border-white/15">
+                    {gallerySlides.map(
+                      (s, idx) =>
+                        s.src && (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setActiveSlideIdx(idx)}
+                            aria-label={`Select ${s.label}`}
+                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                              activeSlideIdx === idx
+                                ? 'w-5 bg-gradient-to-r from-[#6C4AB6] to-[#E98BCB]'
+                                : 'w-1.5 bg-IvoryWhite/40 hover:bg-IvoryWhite/75'
+                            }`}
+                          />
+                        )
+                    )}
+                  </div>
+                </>
               )}
             </div>
 
-            <div className="p-6 sm:p-10 lg:px-14 lg:py-10 space-y-8">
-              {/* 3 Thumbnail Cards */}
-              <div className="mx-auto w-full max-w-[680px] grid grid-cols-3 gap-4 sm:gap-5">
-                {gallerySlots.map((shot, idx) => {
-                  const isSelected = shot && selectedPreview === shot;
+            {/* 3. Full-Width 3 Thumbnail Cards dengan Nomor & Label */}
+            <div className="grid grid-cols-3 gap-3.5 sm:gap-5">
+              {gallerySlides.map((shot, idx) => {
+                const isSelected = activeSlideIdx === idx && Boolean(shot.src);
 
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        if (shot) setSelectedPreview(shot);
-                      }}
-                      style={THUMBNAIL_CARD_BORDER}
-                      className={`p-2 sm:p-2.5 rounded-[18px] transition-all duration-300 ${
-                        shot
-                          ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(233,139,203,0.22)]'
-                          : 'cursor-default'
-                      } ${isSelected ? 'ring-2 ring-[#E98BCB]/75' : ''}`}
-                    >
-                      <div className="w-full aspect-[16/10] rounded-[12px] bg-[#162C52] overflow-hidden flex items-center justify-center">
-                        {shot ? (
-                          <img
-                            src={shot}
-                            alt={`${project.title} screen ${idx + 1}`}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        ) : (
-                          <ImageIcon className="w-8 h-8 text-[#0A1326]/80 stroke-[1.6]" />
-                        )}
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={!shot.src}
+                    onClick={() => {
+                      if (shot.src) setActiveSlideIdx(idx);
+                    }}
+                    className={`relative rounded-[14px] overflow-hidden border transition-all duration-300 text-left group/thumb ${
+                      shot.src ? 'cursor-pointer' : 'cursor-default opacity-45'
+                    } ${
+                      isSelected
+                        ? 'border-[#E98BCB] ring-2 ring-[#E98BCB]/35 shadow-[0_8px_24px_rgba(233,139,203,0.25)]'
+                        : 'border-white/12 hover:border-white/35'
+                    }`}
+                  >
+                    <div className="relative w-full aspect-[16/9] bg-[#0B132B] overflow-hidden">
+                      {shot.src ? (
+                        <img
+                          src={shot.src}
+                          alt={`${project.title} ${shot.label}`}
+                          loading="lazy"
+                          decoding="async"
+                          className={`w-full h-full object-cover object-top transition-all duration-300 ${
+                            isSelected
+                              ? 'opacity-100 scale-[1.02]'
+                              : 'opacity-55 group-hover/thumb:opacity-85'
+                          }`}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ImageIcon className="w-7 h-7 text-IvoryWhite/30" />
+                        </div>
+                      )}
+
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060A19]/90 via-[#060A19]/25 to-transparent" />
+
+                      <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px]">
+                        <span className="truncate text-IvoryWhite/90">
+                          <span className="text-SoftGold">{shot.number}</span>{' '}
+                          &bull; {shot.label}
+                        </span>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            isSelected ? 'bg-[#E98BCB]' : 'bg-white/30'
+                          }`}
+                        />
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Grid 2 Kolom Bawah */}
-              <div className="pt-2 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start text-left">
-                <div className="flex flex-col space-y-6">
-                  <div className="space-y-1.5">
-                    <h4 className="font-serif text-base sm:text-lg tracking-wide text-SoftGold uppercase">
-                      THE PROBLEM
-                    </h4>
-                    <p className="font-sans font-light text-xs sm:text-[13.5px] text-IvoryWhite/85 leading-relaxed">
-                      {project.problem ?? project.description}
-                    </p>
-                  </div>
-
-                  {renderMetaAndLinks()}
+            {/* 4. Two-Column Problem & Solution + Tech Stack */}
+            <div className="pt-3 border-t border-white/10 space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-start">
+                <div className="space-y-1.5">
+                  <h4 className="font-serif text-base sm:text-lg tracking-wide text-SoftGold uppercase">
+                    THE PROBLEM
+                  </h4>
+                  <p className="font-sans font-light text-xs sm:text-[13.5px] text-IvoryWhite/85 leading-relaxed">
+                    {project.problem ?? project.description}
+                  </p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -642,8 +738,10 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
                   </p>
                 </div>
               </div>
+
+              {renderTechStack()}
             </div>
-          </>
+          </div>
         ) : (
           /* =========================================================
              LAYOUT B: UI/UX, MOBILE (Multi-Slide Swipe), & CLI (1 Gambar Kiri)
@@ -652,7 +750,6 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
             style={{ height: 520 }}
             className="w-full grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
-            {/* Kolom Kiri: Swipe Multi-Slide untuk Mobile, atau 1 Gambar untuk UI/UX & CLI */}
             <div className="lg:col-span-5 h-full bg-[#162C52] border-b lg:border-b-0 lg:border-r border-white/10 overflow-hidden flex items-center justify-center">
               {project.tag === 'Mobile' ? (
                 <MobileSwipePreview project={project} />
@@ -660,6 +757,8 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
                 <img
                   src={project.image}
                   alt={project.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                 />
               ) : (
@@ -669,7 +768,6 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
               )}
             </div>
 
-            {/* Kolom Kanan: Konten Teks dengan Padding Atas-Bawah Terjaga */}
             <div className="lg:col-span-7 h-full overflow-y-auto p-6 sm:p-10 lg:px-12 lg:py-9 flex flex-col text-left [scrollbar-width:thin] [scrollbar-color:rgba(108,74,182,0.6)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-[#6C4AB6]/60 [&::-webkit-scrollbar-thumb]:rounded-full">
               <div className="my-auto space-y-4">
                 <div className="space-y-1.5">
@@ -690,7 +788,18 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
                   </p>
                 </div>
 
-                {renderMetaAndLinks()}
+                <div className="space-y-1.5">
+                  <h4 className="font-serif text-base sm:text-lg tracking-wide text-SoftGold uppercase">
+                    ROLE
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-md font-sans text-xs sm:text-sm text-IvoryWhite/90">
+                    <span>{project.role}</span>
+                    {project.team && <span>{project.team}</span>}
+                  </div>
+                </div>
+
+                {renderTechStack()}
+                <div className="pt-1">{renderLinks()}</div>
               </div>
             </div>
           </div>
@@ -989,6 +1098,8 @@ export default function WorksSection() {
                       <img
                         src={project.image}
                         alt={project.title}
+                        loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover object-center opacity-75"
                       />
                     ) : (
@@ -1022,7 +1133,7 @@ export default function WorksSection() {
           })}
         </div>
 
-                {/* === 4. AREA CAPSULE CONTROL BAWAH (Lebar Sama Persis dengan Card: 310px / 345px) === */}
+        {/* === 4. AREA CAPSULE CONTROL BAWAH (Lebar Sama dengan Card: 310px / 345px) === */}
         {currentProject && (
           <div className="flex justify-center mt-4">
             <svg width="0" height="0" className="absolute pointer-events-none">
@@ -1099,7 +1210,7 @@ export default function WorksSection() {
                 </AnimatePresence>
               </div>
 
-              {/* Info Project Name, Role, Year (Flex-1 agar pas dengan sisa lebar kapsul) */}
+              {/* Info Project Name, Role, Year (Flex-1 + Marquee Otomatis) */}
               <div className="relative z-10 flex-1 min-w-0 text-left overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -1161,7 +1272,7 @@ export default function WorksSection() {
             style={{ perspective: 1600 }}
             className="fixed inset-0 z-50 bg-[#050817]/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
           >
-            <CaseStudyModalCard project={modalProject} />
+            <CaseStudyModalCard project={modalProject} index={safeIndex} />
           </motion.div>
         )}
       </AnimatePresence>
