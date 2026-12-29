@@ -3,6 +3,7 @@ import { TECH_ICONS } from './techIcons';
 
 import owhcCover from '../../assets/projects/owhcCover.webp';
 import owhcLogo from '../../assets/projects/owhc.webp';
+import owhcScreen1 from '../../assets/projects/owhc1.webp';
 import owhcScreen2 from '../../assets/projects/owhc2.webp';
 import owhcScreen3 from '../../assets/projects/owhc3.webp';
 
@@ -18,6 +19,7 @@ import ppatkScreen3 from '../../assets/projects/ppatkScreen3.webp';
 
 import studypalLogo from '../../assets/projects/studypal.webp';
 import studypalCover  from '../../assets/projects/studypalCover.webp';
+import studypalScreen1  from '../../assets/projects/studypalScreen1.webp';
 import studypalScreen2  from '../../assets/projects/studypalScreen2.webp';
 import studypalScreen3  from '../../assets/projects/studypalScreen3.webp';
 
@@ -29,19 +31,19 @@ export const fullstackProjects: ProjectItem[] = [
     id: 'FS01',
     title: 'One World Help Care',
     role: 'Fullstack Developer',
+    team: '3 Person Team',
     year: '2025',
     tag: 'Fullstack',
     description:
       'One World Help Care (OWHC) is a web-based non-profit crowdfunding platform developed in a three-person team to connect communities with meaningful causes. It streamlines fundraising across diverse categories including natural disaster relief, healthcare assistance, and small business support through an accessible digital platform.',
     coverGradient: 'from-[#13193D] via-[#2B2D6E] to-[#8E549E]',
     image: owhcCover,
-    screenshots: [owhcCover, owhcScreen2, owhcScreen3],
+    screenshots: [owhcScreen1, owhcScreen2, owhcScreen3],
     logo: owhcLogo,
     problem:
       'Many urgent causes whether victims of natural disasters, patients needing critical medical care, or struggling small businesses—often fail to gain timely financial support because fundraising efforts are scattered across informal channels. Potential donors frequently face a lack of centralized visibility, unclear campaign categorization, and cumbersome donation processes, which creates friction and reduces trust when they want to contribute to specific causes.',
     solution:
       'To bridge this gap, we built One World Help Care (OWHC) as a centralized, user-friendly crowdfunding web application. As the UI/UX Designer, Frontend Slicer, and Database Architect, I led the end-to-end visual design, translated the layouts into responsive web interfaces through clean web slicing, and designed the relational database schema to reliably manage campaigns, categories, and donor transactions. The resulting platform organizes initiatives into clear categories such as disaster relief, healthcare, and small businesses allowing donors to easily explore verified causes and contribute seamlessly.',
-    team: '3-person Team',
     techStack: [
       TECH_ICONS.html,
       TECH_ICONS.css,
@@ -61,7 +63,7 @@ export const fullstackProjects: ProjectItem[] = [
     id: 'FS02',
     title: 'Plotify',
     role: 'Fullstack Developer',
-    team: '2-person Team',
+    team: '2 Person Team',
     year: '2026',
     tag: 'Fullstack',
     description:
@@ -92,7 +94,7 @@ export const fullstackProjects: ProjectItem[] = [
     id: 'FS03',
     title: 'Website Magang dan Penelitian PPATK',
     role: 'Fullstack Developer',
-    team: '2-person Team',
+    team: '2 Person Team',
     year: '2026',
     tag: 'Fullstack',
     description:
@@ -135,6 +137,6 @@ export const fullstackProjects: ProjectItem[] = [
     ],
     logo: studypalLogo, 
     image: studypalCover, 
-    screenshots: [studypalCover, studypalScreen2, studypalScreen3],
+    screenshots: [studypalScreen1, studypalScreen2, studypalScreen3],
   },
 ];

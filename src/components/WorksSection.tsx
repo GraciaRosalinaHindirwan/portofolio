@@ -578,11 +578,12 @@ function CaseStudyModalCard({
                 <h3 className="font-serif italic text-3xl sm:text-4xl lg:text-[42px] text-IvoryWhite leading-tight">
                   {project.title}
                 </h3>
-                <p className="font-sans text-xs sm:text-sm text-IvoryWhite/65 mt-1">
-                  {project.role}
-                  {project.team ? ` • ${project.team}` : ''}
-                </p>
+                <div className="flex flex-wrap items-center gap-3 mt-1.5 font-sans text-xs sm:text-sm text-IvoryWhite/65">
+                  <span>{project.role}</span>
+                  {project.team && <span>({project.team})</span>}
+                </div>
               </div>
+
 
               {/* Action Links Bar */}
               <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
@@ -591,7 +592,7 @@ function CaseStudyModalCard({
             </div>
 
             {/* 2. Main Showcase Frame (Rounded + HUD Badge + Left/Right Controls) */}
-            <div className="relative w-full h-[320px] sm:h-[430px] lg:h-[470px] rounded-[20px] bg-[#0B132B] border border-white/15 overflow-hidden group/viewer flex items-center justify-center">
+            <div className="relative w-full aspect-[16/9] rounded-[20px] bg-[#0B132B] border border-white/15 overflow-hidden group/viewer flex items-center justify-center">
               {activeSlide?.src ? (
                 <img
                   src={activeSlide.src}
