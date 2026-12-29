@@ -1,8 +1,8 @@
 import type { ProjectItem } from '../projectsData';
 import { TECH_ICONS } from './techIcons';
 
-import gugeomenCover from '../../assets/projects/gugeomen.png';
-import rockPaperScissors from '../../assets/projects/python.png';
+import gugeomenCover from '../../assets/projects/gugeomen.webp';
+import rockPaperScissors from '../../assets/projects/python.webp';
 
 export const cliProjects: ProjectItem[] = [
   {

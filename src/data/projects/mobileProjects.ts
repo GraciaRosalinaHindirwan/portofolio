@@ -2,13 +2,13 @@ import type { ProjectItem } from '../projectsData';
 import { TECH_ICONS } from './techIcons';
 
 import wayloIcon from '../../assets/projects/Waylo.svg';
-import wayloCover from '../../assets/projects/waylo.png';
+import wayloCover from '../../assets/projects/waylo.webp';
 import studypalIcon from '../../assets/projects/studypal.svg';
-import studypalCover from '../../assets/projects/studypal_app.png';
-import studypalPreview from '../../assets/projects/studypal_preview.png';
+import studypalCover from '../../assets/projects/studypal_app.webp';
+import studypalPreview from '../../assets/projects/studypal_preview.webp';
 import rickmortyIcon from '../../assets/projects/rickMorty.svg';
-import rickmortyCover from '../../assets/projects/RM.png';
-import rickmortyPreview from '../../assets/projects/RM_preview.png';
+import rickmortyCover from '../../assets/projects/RM.webp';
+import rickmortyPreview from '../../assets/projects/RM_preview.webp';
 
 export const mobileProjects: ProjectItem[] = [
   {

@@ -23,9 +23,9 @@ import {
   type ProjectLink,
 } from '../data/projectsData';
 
-import bgRight from '../assets/BackgroundRight.png';
-import nebulaTopLeft from '../assets/BackgroundRightRotate.png';
-import cloudMid from '../assets/CloudMid.png';
+import bgRight from '../assets/BackgroundRight.webp';
+import nebulaTopLeft from '../assets/BackgroundRightRotate.webp';
+import cloudMid from '../assets/CloudMid.webp';
 import shootingStarImg from '../assets/ShootingStar.svg';
 import starImg from '../assets/Star.svg';
 import worksMoonImg from '../assets/moon.svg';
@@ -112,6 +112,60 @@ function renderLinkIcon(icon?: ProjectLink['icon']) {
   }
 }
 
+function MarqueeText({
+  text,
+  className = '',
+}: {
+  text: string;
+  className?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [overflowDistance, setOverflowDistance] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!containerRef.current || !textRef.current) return;
+      const diff =
+        textRef.current.scrollWidth - containerRef.current.clientWidth;
+      setOverflowDistance(diff > 2 ? diff : 0);
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [text]);
+
+  return (
+    <div ref={containerRef} className="w-full overflow-hidden whitespace-nowrap">
+      <motion.span
+        ref={textRef}
+        key={text}
+        initial={{ x: 0 }}
+        animate={
+          overflowDistance > 0
+            ? { x: [0, -overflowDistance, -overflowDistance, 0] }
+            : { x: 0 }
+        }
+        transition={
+          overflowDistance > 0
+            ? {
+                duration: Math.max(4.5, overflowDistance / 18 + 2.5),
+                times: [0, 0.45, 0.75, 1],
+                ease: 'easeInOut',
+                repeat: Infinity,
+                repeatDelay: 1.5,
+              }
+            : { duration: 0.2 }
+        }
+        className={`inline-block whitespace-nowrap ${className}`}
+      >
+        {text}
+      </motion.span>
+    </div>
+  );
+}
+
 function ActiveProjectCard({
   project,
   index,
@@ -154,6 +208,8 @@ function ActiveProjectCard({
         <img
           src={project.image}
           alt={project.title}
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
         />
       ) : (
@@ -246,7 +302,6 @@ function MobileSwipePreview({ project }: { project: ProjectItem }) {
       });
     }
 
-    // Fallback jika belum ada gambar sama sekali
     if (list.length === 0) {
       list.push({ label: 'Cover', src: undefined });
     }
@@ -272,12 +327,13 @@ function MobileSwipePreview({ project }: { project: ProjectItem }) {
 
   return (
     <div className="relative w-full h-full bg-[#162C52] overflow-hidden select-none group/swipe">
-      {/* Track 2 Slide yang Bisa Di-Swipe / Drag */}
+      {/* Track Multi-Slide yang Bisa Di-Swipe / Drag */}
       <motion.div
-        drag="x"
+        drag={slides.length > 1 ? 'x' : false}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.18}
         onDragEnd={(_, info) => {
+          if (slides.length <= 1) return;
           if (info.offset.x < -45) {
             setCurrentSlide((prev) =>
               prev === slides.length - 1 ? 0 : prev + 1
@@ -290,7 +346,9 @@ function MobileSwipePreview({ project }: { project: ProjectItem }) {
         }}
         animate={{ x: `-${currentSlide * 100}%` }}
         transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-        className="flex w-full h-full cursor-grab active:cursor-grabbing"
+        className={`flex w-full h-full ${
+          slides.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+        }`}
       >
         {slides.map((slide, idx) => (
           <div
@@ -313,44 +371,47 @@ function MobileSwipePreview({ project }: { project: ProjectItem }) {
         ))}
       </motion.div>
 
-      {/* Tombol Panah Kiri & Kanan */}
-      <button
-        type="button"
-        onClick={handlePrev}
-        aria-label="Slide sebelumnya"
-        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#080E24]/70 hover:bg-[#080E24]/95 border border-white/15 flex items-center justify-center text-IvoryWhite/90 opacity-0 group-hover/swipe:opacity-100 transition-opacity cursor-pointer"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-
-      <button
-        type="button"
-        onClick={handleNext}
-        aria-label="Slide berikutnya"
-        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#080E24]/70 hover:bg-[#080E24]/95 border border-white/15 flex items-center justify-center text-IvoryWhite/90 opacity-0 group-hover/swipe:opacity-100 transition-opacity cursor-pointer"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-
-      {/* Indikator Titik (Pagination Dots) Bawah */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#080E24]/75 backdrop-blur-md border border-white/15">
-        {slides.map((slide, idx) => (
+      {/* Tombol Panah & Pagination Dots (Muncul jika slide > 1) */}
+      {slides.length > 1 && (
+        <>
           <button
-            key={idx}
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setCurrentSlide(idx);
-            }}
-            aria-label={`Slide ${idx + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-              currentSlide === idx
-                ? 'w-5 bg-gradient-to-r from-[#6C4AB6] to-[#E98BCB]'
-                : 'w-1.5 bg-IvoryWhite/40 hover:bg-IvoryWhite/75'
-            }`}
-          />
-        ))}
-      </div>
+            onClick={handlePrev}
+            aria-label="Slide sebelumnya"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#080E24]/70 hover:bg-[#080E24]/95 border border-white/15 flex items-center justify-center text-IvoryWhite/90 opacity-0 group-hover/swipe:opacity-100 transition-opacity cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Slide berikutnya"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-[#080E24]/70 hover:bg-[#080E24]/95 border border-white/15 flex items-center justify-center text-IvoryWhite/90 opacity-0 group-hover/swipe:opacity-100 transition-opacity cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#080E24]/75 backdrop-blur-md border border-white/15">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCurrentSlide(idx);
+                }}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  currentSlide === idx
+                    ? 'w-5 bg-gradient-to-r from-[#6C4AB6] to-[#E98BCB]'
+                    : 'w-1.5 bg-IvoryWhite/40 hover:bg-IvoryWhite/75'
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -585,13 +646,13 @@ function CaseStudyModalCard({ project }: { project: ProjectItem }) {
           </>
         ) : (
           /* =========================================================
-             LAYOUT B: UI/UX, MOBILE (2-Slide Swipe), & CLI (1 Gambar Kiri)
+             LAYOUT B: UI/UX, MOBILE (Multi-Slide Swipe), & CLI (1 Gambar Kiri)
              ========================================================= */
           <div
             style={{ height: 520 }}
             className="w-full grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
-            {/* Kolom Kiri: Swipe 2 Slide untuk Mobile, atau 1 Gambar untuk UI/UX & CLI */}
+            {/* Kolom Kiri: Swipe Multi-Slide untuk Mobile, atau 1 Gambar untuk UI/UX & CLI */}
             <div className="lg:col-span-5 h-full bg-[#162C52] border-b lg:border-b-0 lg:border-r border-white/10 overflow-hidden flex items-center justify-center">
               {project.tag === 'Mobile' ? (
                 <MobileSwipePreview project={project} />
@@ -911,7 +972,7 @@ export default function WorksSection() {
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 style={{ zIndex }}
-                className={`absolute w-[310px] sm:w-[345px] h-[410px] sm:h-[440px] ${
+                className={`absolute w-[310px] sm:w-[345px] h-[410px] sm:h-[440px] will-change-transform ${
                   !isCenter ? 'cursor-pointer hidden sm:block' : ''
                 }`}
               >
@@ -961,7 +1022,7 @@ export default function WorksSection() {
           })}
         </div>
 
-        {/* === 4. AREA CAPSULE CONTROL BAWAH === */}
+                {/* === 4. AREA CAPSULE CONTROL BAWAH (Lebar Sama Persis dengan Card: 310px / 345px) === */}
         {currentProject && (
           <div className="flex justify-center mt-4">
             <svg width="0" height="0" className="absolute pointer-events-none">
@@ -979,7 +1040,7 @@ export default function WorksSection() {
               </defs>
             </svg>
 
-            <div className="relative flex items-center gap-4 sm:gap-5 px-6 sm:px-7 py-3.5 rounded-full bg-transparent">
+            <div className="relative flex items-center gap-3 sm:gap-3.5 w-[310px] sm:w-[345px] px-4 sm:px-5 py-3.5 rounded-full bg-transparent">
               <span
                 aria-hidden="true"
                 style={{
@@ -997,13 +1058,13 @@ export default function WorksSection() {
               <button
                 onClick={handlePrev}
                 aria-label="Previous project"
-                className="relative z-10 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                className="relative z-10 shrink-0 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
               >
-                <PrevTrackIcon className="w-6 h-6" />
+                <PrevTrackIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
 
               {/* Lingkaran Logo / Thumbnail Berputar */}
-              <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#F8F6EE] p-[2px] overflow-hidden flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(240,215,154,0.28)]">
+              <div className="relative z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F8F6EE] p-[2px] overflow-hidden flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(240,215,154,0.28)]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`${activeCategory}-${currentProject.id}`}
@@ -1038,8 +1099,8 @@ export default function WorksSection() {
                 </AnimatePresence>
               </div>
 
-              {/* Info Project Name, Role, Year */}
-              <div className="relative z-10 min-w-[125px] sm:min-w-[165px] text-left overflow-hidden">
+              {/* Info Project Name, Role, Year (Flex-1 agar pas dengan sisa lebar kapsul) */}
+              <div className="relative z-10 flex-1 min-w-0 text-left overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`${activeCategory}-${currentProject.id}-info`}
@@ -1048,12 +1109,14 @@ export default function WorksSection() {
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.28, ease: 'easeOut' }}
                   >
-                    <h4 className="font-serif text-base sm:text-lg text-[#F8F6EE] leading-tight truncate">
-                      {currentProject.title}
-                    </h4>
-                    <p className="font-sans text-xs text-[#F8F6EE]/90 leading-snug truncate">
-                      {currentProject.role}
-                    </p>
+                    <MarqueeText
+                      text={currentProject.title}
+                      className="font-serif text-base sm:text-lg text-[#F8F6EE] leading-tight"
+                    />
+                    <MarqueeText
+                      text={currentProject.role}
+                      className="font-sans text-xs text-[#F8F6EE]/90 leading-snug"
+                    />
                     <p className="font-sans text-xs text-[#F8F6EE]/85 leading-snug">
                       {currentProject.year}
                     </p>
@@ -1064,7 +1127,7 @@ export default function WorksSection() {
               <button
                 onClick={() => toggleLike(currentProject.id)}
                 aria-label="Like project"
-                className="relative z-10 text-[#E98BCB] hover:scale-115 active:scale-95 transition-transform cursor-pointer"
+                className="relative z-10 shrink-0 text-[#E98BCB] hover:scale-115 active:scale-95 transition-transform cursor-pointer"
               >
                 <Heart
                   strokeWidth={2.2}
@@ -1077,9 +1140,9 @@ export default function WorksSection() {
               <button
                 onClick={handleNext}
                 aria-label="Next project"
-                className="relative z-10 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                className="relative z-10 shrink-0 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
               >
-                <NextTrackIcon className="w-6 h-6" />
+                <NextTrackIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
           </div>

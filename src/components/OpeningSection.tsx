@@ -8,14 +8,14 @@ import {
   useMotionValueEvent,
 } from 'framer-motion';
 
-import bgLeft from '../assets/BackgroundLeft.png';
-import bgRight from '../assets/BackgroundRight.png';
-import cloudLeftBottom from '../assets/CloudLeftBottom.png';
-import cloudLeftUp from '../assets/CloudLeftUp.png';
-import cloudRightBottom from '../assets/CloudRightBottom.png';
-import cloudRightUp from '../assets/CloudRightUp.png';
+import bgLeft from '../assets/BackgroundLeft.webp';
+import bgRight from '../assets/BackgroundRight.webp';
+import cloudLeftBottom from '../assets/CloudLeftBottom.webp';
+import cloudLeftUp from '../assets/CloudLeftUp.webp';
+import cloudRightBottom from '../assets/CloudRightBottom.webp';
+import cloudRightUp from '../assets/CloudRightUp.webp';
 import cometImg from '../assets/Comet.svg';
-import planetImg from '../assets/planet.png';
+import planetImg from '../assets/planet.webp';
 import starImg from '../assets/Star.svg';
 
 const STARS = [

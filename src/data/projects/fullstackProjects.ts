@@ -1,25 +1,25 @@
 import type { ProjectItem } from '../projectsData';
 import { TECH_ICONS } from './techIcons';
 
-import owhcCover from '../../assets/projects/owhcCover.png';
-import owhcLogo from '../../assets/projects/owhc.png';
-import owhcScreen2 from '../../assets/projects/owhc2.png';
-import owhcScreen3 from '../../assets/projects/owhc3.png';
+import owhcCover from '../../assets/projects/owhcCover.webp';
+import owhcLogo from '../../assets/projects/owhc.webp';
+import owhcScreen2 from '../../assets/projects/owhc2.webp';
+import owhcScreen3 from '../../assets/projects/owhc3.webp';
 
 import plotifyLogo from '../../assets/projects/plotify.svg';
-import plotifyCover from '../../assets/projects/plotifyCover.png';
-import plotifyScreen2 from '../../assets/projects/plotify2.png';
-import plotifyScreen3 from '../../assets/projects/plotify3.png';
+import plotifyCover from '../../assets/projects/plotifyCover.webp';
+import plotifyScreen2 from '../../assets/projects/plotify2.webp';
+import plotifyScreen3 from '../../assets/projects/plotify3.webp';
 
 import ppatkLogo from '../../assets/projects/ppatk.svg';
-import ppatkCover from '../../assets/projects/ppatk_cover.jpeg';
-import ppatkScreen2 from '../../assets/projects/ppatkScreen2.jpeg';
-import ppatkScreen3 from '../../assets/projects/ppatkScreen3.jpeg';
+import ppatkCover from '../../assets/projects/ppatk_cover.webp';
+import ppatkScreen2 from '../../assets/projects/ppatkScreen2.webp';
+import ppatkScreen3 from '../../assets/projects/ppatkScreen3.webp';
 
-import studypalLogo from '../../assets/projects/studypal.png';
-import studypalCover  from '../../assets/projects/studypalCover.jpeg';
-import studypalScreen2  from '../../assets/projects/studypalScreen2.jpeg';
-import studypalScreen3  from '../../assets/projects/studypalScreen3.jpeg';
+import studypalLogo from '../../assets/projects/studypal.webp';
+import studypalCover  from '../../assets/projects/studypalCover.webp';
+import studypalScreen2  from '../../assets/projects/studypalScreen2.webp';
+import studypalScreen3  from '../../assets/projects/studypalScreen3.webp';
 
 
 

@@ -1,16 +1,17 @@
 import type { ProjectItem } from '../projectsData';
 import { TECH_ICONS } from './techIcons';
 
-import whooshh from '../../assets/projects/whooshh.png';
-import tiyamicu from '../../assets/projects/tiyamicu.png';
+import whooshh from '../../assets/projects/whooshh.webp';
+import tiyamicu from '../../assets/projects/tiyamicu.webp';
 import tiyamicuLogo from '../../assets/projects/tiyamicu.svg';
-import infoKuliner from '../../assets/projects/dibimbing.png';
-import himasisfo from '../../assets/projects/himasisfo.png';
-import studypal from '../../assets/projects/studypal.png';
+import infoKuliner from '../../assets/projects/dibimbing.webp';
+import himasisfo from '../../assets/projects/himasisfo.webp';
+import himasisfoLogo from '../../assets/projects/himasisfo.svg';
+import studypal from '../../assets/projects/studypal.webp';
 import studypalLogo from '../../assets/projects/studypal.svg';
-import portoflow from '../../assets/projects/portoflow.png';
+import portoflow from '../../assets/projects/portoflow.webp';
 import portoflowLogo from '../../assets/projects/portoflow.svg';
-import rickAndMorty from '../../assets/projects/rickMorty.png';
+import rickAndMorty from '../../assets/projects/rickMorty.webp';
 import rickAndMortyLogo from '../../assets/projects/rickMorty.svg';
 
 export const uiuxProjects: ProjectItem[] = [
@@ -99,6 +100,7 @@ export const uiuxProjects: ProjectItem[] = [
     solution:
       'Together with my teammate, I served as a UI/UX Designer responsible for crafting both the low fidelity wireframes and high fidelity mockups for the Kemahasiswaan sub section of the HIMASISFO website. We structured the information architecture into clear, intuitive layouts that highlight student programs, news updates, and organizational contacts, creating a cohesive visual experience that makes essential campus information easy to find.',
     image: himasisfo,
+    logo: himasisfoLogo, 
     techStack: [TECH_ICONS.figma],
     links: [
       {
